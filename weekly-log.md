@@ -423,3 +423,50 @@
   一小段 JS fetch 调 JSON API（不刷新，现代做法）
 - 前后端打通那一刻：前端到后端的完整闭环
 - LeetCode 数据库题欠账第七周 😄😄😄😄😄😄
+
+---
+
+## 第 17 周（日期：2026-11-22）
+
+**做了什么**
+- `POST /toggle/<id>` 与 `POST /delete/<id>` 两个路由：翻转/删除后 redirect 回首页
+- index.html 每个任务挂两个小表单（完成/删除），按钮文案随状态切换
+- 踩坑修复：一次点击触发 PATCH + POST 两个请求 → 两次翻转互相抵消，页面"没反应"
+- 分清前端两种做法：表单版（type="submit"，刷新）vs JS 版（type="button" + fetch，不刷新）
+- 认知：HTML 表单只支持 GET/POST，所以页面按钮走 POST+路径，API 才有 PATCH/DELETE
+
+**卡在哪**
+- 点击"完成"页面无变化 → `<button>` 在 form 里默认 `type="submit"`，
+  onclick 的 fetch 与表单提交同时发生 → 一动作两请求，翻两次等于没翻；
+  日志每次点击两行就是铁证
+- 前端代码看不懂 → 明确"手写第一版、之后复制改"，不必背 HTML/CSS
+
+**下周做什么**
+- 安全三件套：token 认证 / 关闭 debug / 密钥外置
+- 给 API 加认证头，实测 401
+
+---
+
+## 第 18 周（日期：2026-11-28）
+
+**做了什么**
+- `require_token` 装饰器：`@wraps(f)` + `wrapper(*args, **kwargs)`，
+  校验 `request.headers.get('X-Token')`，不匹配返回 401
+- 装饰器正确位置：`@app.route` 在上、`@require_token` 在下
+- 口令外置：`TOKEN = os.environ.get('APP_TOKEN', 'dev')`，改口令不改代码
+- 只给 `/tasks` 挂门禁，`/` 页面路由不挂 → 验证"API 用 token、网页用 cookie/session"分工
+- 实测：浏览器访问 /tasks 得到 `{"error":"未认证"}` 401；页面 / 正常打开
+- client_test 全部请求加 `headers={'X-token': 'dev'}`，401/200/201 各就各位
+
+**卡在哪**
+- 加了装饰器但 /tasks 仍返回 200 → 没保存/没重启（四拍子），
+  日志 200 说明门禁根本没执行
+- client_test 报 `TypeError: string indices must be integers`
+  → 401 的响应是 `{"error": ...}` 字典，迭代字典得到键字符串；
+  认证开启后所有客户端请求都要带卡
+- 环境变量默认 'dev' 与测试里的 'dev-token-123' 不一致 → 口令要对齐
+
+**下周做什么**
+- 阶段 3 毕业考：完整 README + 部署方案（局域网/学生服务器）
+- 给页面加查看单条的详情页（复习 <int:> 路由 + 模板）
+- LeetCode 数据库题欠账第八周 😄😄😄😄😄😄😄

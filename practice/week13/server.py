@@ -6,9 +6,18 @@ sys.path.append(os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'week10'))
 import todo_db
 from flask import redirect,url_for
+from functools import wraps
 
 app = Flask(__name__)
 app.json.ensure_ascii = False
+TOKEN = os.environ.get('APP_TOKEN', 'dev')
+def require_token(f):
+    @wraps(f)
+    def wrapper(*args,**kwargs):
+        if request.headers.get('X-token') != TOKEN:
+            return jsonify({'error':'未认证'}), 401
+        return f(*args,**kwargs)
+    return wrapper
 @app.route('/')
 def home():
     conn = sqlite3.connect(todo_db.DB)
@@ -17,8 +26,14 @@ def home():
     conn.close()
     return render_template('index.html', tasks=rows)
 
+
 @app.route('/tasks', methods=['GET', 'POST', ])
+@require_token
 def tasks():
+    if request.method == 'POST':
+        token = request.headers.get('X-token')
+        if token != '我的口令':
+            return jsonify({'error':'未认证'}), 401
     # 处理 POST 请求：创建新任务
     if request.method == 'POST':
         # 解析请求体中的 JSON 数据，silent=True 表示解析失败时返回 None 而非抛出异常
@@ -119,10 +134,27 @@ def add_form():
         conn.close()
         return redirect(url_for('home'))
 
+@app.route('/toggle/<int:task_id>', methods=['POST'])
+def toggle_form(task_id):
+    conn = sqlite3.connect(todo_db.DB)
+    conn.execute('UPDATE tasks SET done = 1-done WHERE id = ?',(task_id,))
+    conn.commit()
+    conn.close()
+    return redirect(url_for('home'))
+
+@app.route('/delete/<int:task_id>', methods=['POST'])
+def delete_form(task_id):
+    conn = sqlite3.connect(todo_db.DB)
+    conn.execute('DELETE FROM tasks WHERE id = ?', (task_id,))
+    conn.commit()
+    conn.close()
+    return redirect(url_for('home'))
+
+
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=False)
 
 
 

@@ -8,7 +8,19 @@
 <h1> 我的任务</h1>
 <ul>
     {% for t in tasks %}
-    <li>{% if t['done'] %}✅{% else %}⬜{% endif %} {{t['id']}}.{{t['text']}}</li>
+    <li>{% if t['done'] %}✅{% else %}⬜{% endif %} {{t['id']}}.{{t['text']}}
+    <form method="post" action="/toggle/{{ t['id'] }}" style="display:inline">
+    <button type="button"
+        onclick="fetch('/tasks/{{ t['id'] }}/done', {method:'PATCH'}).then(()=>location.reload())">
+  {% if t['done'] %}取消{% else %}完成{% endif %}
+</button>
+</button>
+  </form>
+
+  <form method="post" action="/delete/{{ t['id'] }}" style="display:inline">
+    <button type="submit">删除</button>
+  </form>
+    </li>
     {% endfor %}
 </ul>
 
