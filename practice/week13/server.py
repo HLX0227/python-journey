@@ -150,11 +150,13 @@ def delete_form(task_id):
     conn.close()
     return redirect(url_for('home'))
 
-
+@app.route('/health')
+def health():
+    return jsonify({'status': 'ok'})
 
 
 if __name__ == '__main__':
-    app.run(debug=False)
+    app.run(host='0.0.0.0',port=5000,debug=False)
 
 
 
