@@ -496,3 +496,35 @@
 - 进阶段 4：AI 应用层（LLM API 调用 / Prompt / RAG 入门）
 - 给页面补认证（cookie/session），让公网部署具备前提
 - LeetCode 数据库题欠账第九周 😄😄😄😄😄😄😄😄
+
+---
+
+## 第 20 周（日期：2026-12-07）
+
+**做了什么**
+- 阶段 4 开场：`week20/llm_first.py` 打通第一次 LLM 调用
+- 请求结构：`requests.post(BASE_URL, headers={'Authorization': f'Bearer {key}'},
+  json={'model': MODEL, 'messages': [{'role': 'user', 'content': text}]})`
+- 响应解析：`resp.json()['choices'][0]['message']['content']`
+- 密钥外置：`API_KEY = os.environ.get('LLM_API_KEY')`，
+  不在代码/截图/Git 里出现 key
+- 错误分型：401=卡问题、429=服务繁忙、超时=网络
+- 指数退避重试：1s → 2s → 4s，三次用尽优雅放弃
+- 换模型解决繁忙：GLM-4.7-Flash 持续 1305 → GLM-4.5-Air 成功出结果
+- 认知：国内平台多为 "OpenAI 兼容"，换厂商只改 BASE_URL + MODEL
+
+**卡在哪**
+- 把 LLM 客户端函数写进 server.py（路由文件）→ 职责混乱、
+  引用的 MODEL/API_KEY 未定义；应独立成 llm_first.py
+- 判断条件写反：`if resp.status_code == 200` 却打印"失败"
+  → 应为 `!= 200`
+- 终端里 `$env:LLM_API_KEY` 设置后点绿色运行按钮仍 401
+  → 运行按钮是新进程，不继承终端会话变量；在同一终端跑 python 才行
+- `wait` 未定义报 NameError → 429 分支里少抄了 `wait = 2 ** i`；
+  简化方案：直接内联 `time.sleep(2 ** i)`
+- 429 持续重试三次仍失败 → 模型负载问题，换模型或换时段
+
+**下周做什么**
+- Prompt 工程第一课：让模型输出固定 JSON，再解析
+- 把 LLM 接进 TODO：自然语言 → 结构化任务 {"text": ..., "due": ...}
+- LeetCode 数据库题欠账第十周 😄😄😄😄😄😄😄😄😄
