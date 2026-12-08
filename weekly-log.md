@@ -528,3 +528,33 @@
 - Prompt 工程第一课：让模型输出固定 JSON，再解析
 - 把 LLM 接进 TODO：自然语言 → 结构化任务 {"text": ..., "due": ...}
 - LeetCode 数据库题欠账第十周 😄😄😄😄😄😄😄😄😄
+
+---
+
+## 第 21 周（日期：2026-12-08）
+
+**做了什么**
+- `week20/llm_task.py` 打通"自然语言 → 结构化任务 → 入库"流水线
+  实测：`明天下午三点提醒我交作业` → `{'id': 27, 'text': '提醒我交作业', 'due': '2026-12-09 15:00'}`
+- 系统提示词定 JSON 契约，并把 `date.today()` 注入提示词
+  （模型不知道今天几号，相对时间必须靠这个）
+- `temperature=0.1` 降低随机性
+- `extract_json` 宽进：去 markdown 围栏、抓首尾大括号、json 解析失败返回 None
+- `validate_task` 严出：必填 text、due 归一为字符串或 None
+- `ensure_due_column`：`PRAGMA table_info` 检查 + `ALTER TABLE ADD COLUMN due TEXT`
+  —— 不删库的表结构迁移
+- 职责拆分：`llm_first.py` 只负责发请求，`llm_task.py` 负责任务业务
+- 迭代 Prompt：发现 text 把"提醒我"也带上了，加一条"去掉提醒我/记得/帮我等前缀"
+
+**卡在哪**
+- tool 与业务混用：llm_first 里塞了 sqlite/ensure_due_column → 拆成两层
+- `NameError: call_llm_with_system` → 上一步只替换了 llm_first，llm_task 少了定义
+- `sys.path.append` 写在 import todo_db 之后 → 顺序错，模块找不到
+- `call_llm_messages` 里沿用旧参数名 `user_text` → 新函数收的是 messages
+- 提示词里 JSON 大括号与 `str.format` 冲突 → 改用 `replace('{today}', ...)`
+- 运行按钮读不到终端里的 `$env:` 变量（第二次踩）→ 同一终端跑 or setx
+
+**下周做什么**
+- 把 nl_to_task 接到网页：一句话输入框 → 自动生成任务
+- 开始 RAG 入门：让模型基于自己的文档回答
+- LeetCode 数据库题欠账第十一周 😄😄😄😄😄😄😄😄😄😄
