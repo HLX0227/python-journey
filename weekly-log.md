@@ -558,3 +558,30 @@
 - 把 nl_to_task 接到网页：一句话输入框 → 自动生成任务
 - 开始 RAG 入门：让模型基于自己的文档回答
 - LeetCode 数据库题欠账第十一周 😄😄😄😄😄😄😄😄😄😄
+
+---
+
+## 第 22 周（日期：2026-12-14）
+
+**做了什么**
+- 网页接入 LLM：`index.html` 加"用一句话添加"表单，`action=/nl`
+- `server.py` 加 `POST /nl` 路由：读表单 → 调 `nl_to_task(text)` → redirect（PRG）
+- 跨目录导入：`sys.path.append(week20)` 必须在 `from llm_task import ...` 之前
+- 启动时调用 `ensure_due_column()`，保证 due 列存在
+- 任务列表显示 due（`{% if t['due'] %}`）
+- 端到端闭环打通：浏览器表单 → Flask → LLM → JSON 校验 → SQLite → 302 → 页面
+- 验收：输入"明天下午三点交作业" → 库里出现带 due 的任务，页面显示 ⏰
+
+**卡在哪**
+- 地址栏访问 `/nl` 返回 405 → 该路由只接 POST，浏览器导航是 GET；
+  表单入口在首页，不该直接开 URL
+- `nl_to_task(conn, text)` / `ensure_due_column(conn)` 参数传错
+  → 两个函数都是无连接参数、内部自建连接；路由不该帮忙开库
+- server 进程读不到 `LLM_API_KEY`（第三次踩）→ 必须在设了变量的终端启动，
+  或 setx 后重启 IDE；**API_KEY 在 import 时快照，改完必须重启进程**
+- 建议启动时 print 自检 `bool(os.environ.get('LLM_API_KEY'))`
+
+**下周做什么**
+- RAG 入门：文档切块 → embedding → 向量检索 → 让模型基于资料回答
+- 用 week13/README.md 当第一份语料，做"能回答项目问题"的小助手
+- LeetCode 数据库题欠账第十二周 😄😄😄😄😄😄😄😄😄😄😄

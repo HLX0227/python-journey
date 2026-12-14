@@ -4,9 +4,13 @@ from flask import Flask, jsonify, request, render_template
 import sqlite3
 import sys
 import os
+# 要把哪个文件夹里的模块拿来用，就先把它加进 sys.path，之后才能直接 import
+PRACTICE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # .../practice
+sys.path.append(os.path.join(PRACTICE_DIR, 'week10'))    # 为了 todo_db
 sys.path.append(os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'week10'))
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'week20'))
 import todo_db
+from llm_task import nl_to_task, ensure_due_column
 import requests
 from flask import redirect,url_for
 from functools import wraps
@@ -157,9 +161,20 @@ def delete_form(task_id):
 def health():
     return jsonify({'status': 'ok'})
 
+@app.route('/nl', methods=['POST'])
+def nl_add():
+    text = request.form.get('text','').strip()
+    if text:
+        task = nl_to_task(text)
+        if task is None:
+            print('AI添加失败',text)
+    return redirect(url_for('home'))
+
 
 if __name__ == '__main__':
+    ensure_due_column()
     app.run(host='0.0.0.0',port=5000,debug=False)
+    print('LLM KEY 已加载:', bool(os.environ.get('LLM_API_KEY')))
 
 
 
